@@ -11,6 +11,7 @@ import ProjectDetailsPage from './components/project/ProjectDetailsPage';
 import SocketProvider from './components/common/SocketProvider';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import Docs from './pages/Docs';
+import ProjectDashOverview from './components/dashboard/ProjectDashOverview';
 
 
 const App = () => {
@@ -28,6 +29,7 @@ const App = () => {
         <Route path="/observix" element={<DashboardLayout />}>
         <Route index element={<Navigate to="dashboard" replace />} /> 
         <Route path='dashboard' element={<Dashboard />} />
+        <Route path='overview/:projectId' element={<ProjectDashOverview />} />
         <Route path='projects' element={<Projects />} /> 
         <Route path='project/details/:id' element={<ProjectDetailsPage />} />
         </Route>

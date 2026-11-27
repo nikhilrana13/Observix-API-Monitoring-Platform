@@ -1,38 +1,41 @@
 import { getSocket } from '../../config/socket';
-import React, { useEffect, useRef } from 'react';
-import { useSelector } from 'react-redux';
+import React, { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { logout } from '../../redux/AuthSlice';
+import { resetAllApiCaches } from '@/utils/resetApiCache';
 
 
 const SocketProvider = () => {
     const user = useSelector((state)=>state.Auth.user)
-    const joinedRef = useRef()
+    const dispatch = useDispatch()
 
     useEffect(()=>{
-        if(!user?._id){
-            // console.log("user not ready",user)
+        const socket = getSocket()
+        if(!user?._id || !localStorage.getItem("token")){
+            socket.disconnect()
             return
         }
-        const socket = getSocket()
-         // console.log("socket instance", socket.id, socket.connected);
-         const joinRooms = ()=>{
-            if(joinedRef.current) return // prevent duplicate join 
-            joinedRef.current = true 
-            // console.log("joining room")
+        const handleConnectError = error => {
+            console.error("Socket connection failed:", error.message)
+        }
+        const handleTokenChange = event => {
+            if (event.key !== "token") return
+            socket.disconnect()
+            dispatch(resetAllApiCaches())
+            dispatch(logout())
+        }
 
-            socket.emit("join-user",{
-                userId:user?._id
-            })
-         }
-         if(socket.connected){
-            joinRooms()  // already connected
-         }else{
-            socket.on("connect",joinRooms)
-         }
-         return ()=>{
-            socket.off("connect",joinRooms)
-            joinedRef.current = false
-         }
-    },[user?._id])
+        socket.on("connect_error", handleConnectError)
+        if (socket.connected) socket.disconnect()
+        socket.connect()
+        window.addEventListener("storage", handleTokenChange)
+
+        return () => {
+            socket.off("connect_error", handleConnectError)
+            window.removeEventListener("storage", handleTokenChange)
+            socket.disconnect()
+        }
+    },[user, dispatch])
 
   return null
 }
