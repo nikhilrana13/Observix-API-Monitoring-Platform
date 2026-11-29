@@ -8,7 +8,7 @@ const ProtectedRoute = () => {
 
 
 
-   if(!token && !user?.role !== "developer"){
+   if(!token || !user?._id){
     return <Navigate to="/" replace />
    }
    return <Outlet />

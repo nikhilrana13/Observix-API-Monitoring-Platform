@@ -8,6 +8,7 @@ import axios from 'axios';
 import { useDispatch } from 'react-redux';
 import { SetUser } from '../../redux/AuthSlice';
 import { api } from '@/services/api';
+import { resetAllApiCaches } from '@/utils/resetApiCache';
 
 const Login = () => {
   const [loading, setLoading] = useState(false)
@@ -29,6 +30,7 @@ const Login = () => {
         const user = response?.data?.user 
         const token = response?.data?.token
         localStorage.setItem("token",token)
+        dispatch(resetAllApiCaches())
         dispatch(SetUser(user))
         navigate("/observix/dashboard")
       }

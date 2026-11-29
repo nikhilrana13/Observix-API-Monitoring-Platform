@@ -9,7 +9,7 @@ export const DashboardApi = createApi({
     endpoints:(builder)=>({
         // get dashboard stats
         GetDashboardStats:builder.query({
-            query:()=>"/api/analytics/dashboard/overview"
+            query:(projectId)=>`/api/analytics/dashboard/overview${projectId ? `?projectId=${projectId}` : ''}`,
         })
 
     })
