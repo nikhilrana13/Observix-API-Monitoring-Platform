@@ -2,7 +2,7 @@ import axios from "axios";
 
 
 
-const OBSERVIX_API_URL = process.env.NOT_ENV === "production" ? "https://observix-api-monitoring-platform-backend.onrender.com/api/monitor" : "http://localhost:4000/api/monitor";
+const OBSERVIX_API_URL = process.env.NODE_ENV === "production" ? "https://observix-api-monitoring-platform-backend.onrender.com/api/monitor" : "http://localhost:4000/api/monitor";
 
 
 export const observixMiddleware = (apiKey) => {
